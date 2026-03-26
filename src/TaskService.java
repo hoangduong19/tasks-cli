@@ -5,11 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 
 public class TaskService {
     private final String fileName = "tasks.json";
     private File file = new File(fileName);
-    private static final ObjectMapper jsonMapper = new ObjectMapper();
+    private static final ObjectMapper jsonMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule());
+
     public static long countTask;
     public void addTask(Task task) {
         try {
@@ -78,13 +82,38 @@ public class TaskService {
                     .filter(t -> t.getId() == id)
                     .findFirst()
                     .orElse(null);
-            task.setUpdatedAt(LocalDateTime.now());
             if (task == null) {
                 System.out.println("Task not found!");
                 return;
             }
-
+            task.setUpdatedAt(LocalDateTime.now());
             task.setTaskStatus(taskStatus);
+
+            jsonMapper.writerWithDefaultPrettyPrinter()
+                    .writeValue(file, tasks);
+
+            System.out.println("Task updated!");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Update error!");
+        }
+    }
+
+    public void updateDescription (long id, String description) {
+        try {
+            List<Task> tasks = loadTasks();
+
+            Task task = tasks.stream()
+                    .filter(t -> t.getId() == id)
+                    .findFirst()
+                    .orElse(null);
+            if (task == null) {
+                System.out.println("Task not found!");
+                return;
+            }
+            task.setUpdatedAt(LocalDateTime.now());
+            task.setDescription(description);
 
             jsonMapper.writerWithDefaultPrettyPrinter()
                     .writeValue(file, tasks);

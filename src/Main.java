@@ -25,6 +25,9 @@ public class Main {
             case "mark-in-progress":
                 handleUpdateStatus(args, TaskStatus.in_progress);
                 break;
+            case "update":
+                handleUpdateDescription(args);
+                break;
             default:
                 System.out.println("Unknown command");
         }
@@ -110,6 +113,26 @@ public class Main {
 
             TaskService service = new TaskService();
             service.updateStatus(id, newStatus);
+
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid ID format");
+        }
+    }
+
+    private static void handleUpdateDescription(String[] args) {
+        if (args.length < 3) {
+            System.out.println("Usage: task-cli update <id> <description>");
+            return;
+        }
+
+        try {
+            long id = Long.parseLong(args[1]);
+            String newDescription = args[2];
+
+            TaskService service = new TaskService();
+            service.updateDescription(id, newDescription);
+
+            System.out.println("Task updated successfully!");
 
         } catch (NumberFormatException e) {
             System.out.println("Invalid ID format");
